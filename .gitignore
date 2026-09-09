@@ -1,0 +1,46 @@
+# Data (too large for git)
+data/raw/
+data/processed/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+
+# Models
+models/*.pth
+models/*.pt
+models/*.h5
+*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Results (regeneratable)
+results/gradcam/*.png
