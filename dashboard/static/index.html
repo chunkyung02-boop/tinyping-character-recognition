@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tiniping Scanner · Ops</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>" />
+  <link rel="stylesheet" href="/static/style.css?v=0929a" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "light"; } catch (e) {}</script>
+</head>
+<body>
+  <div class="bg"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+    <span class="sphere sp1"></span><span class="sphere sp2"></span><span class="sphere sp3"></span><span class="ring-deco"></span></div>
+
+  <div class="app">
+    <!-- 사이드바 (세 페이지 공통) -->
+    <aside class="side glass">
+      <div class="brand">
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+        <div><b>Tiniping Scanner</b><small>ML Ops Console</small></div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#server" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>서버 상태</a>
+        <a href="#errors"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>오류</a>
+        <a href="#data"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>모인 데이터</a>
+        <a href="#users"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>이용자</a>
+        <i class="nav-sep"></i>
+        <a href="/retrain"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>모델 · 재학습</a>
+      </nav>
+
+      <div class="side-status inner">
+        <div class="title"><i class="dot" id="sideDot"></i><span id="sideState">연결 중…</span></div>
+        <div class="row"><span>추론 서버</span><b id="sidePing">—</b></div>
+        <div class="row"><span>재학습 서버</span><b id="sideTrainer">—</b></div>
+        <div class="row"><span>장치</span><b id="sideDevice">—</b></div>
+        <div class="row"><span>DL 모델</span><b id="sideDl">—</b></div>
+        <div class="row"><span>ML 모델</span><b id="sideMl">—</b></div>
+      </div>
+      <div class="side-note">판별 기록은 Supabase(logs · users)에 남아요.<br />판별한 사진은 비공개 저장소에 — 재학습에 쓰여요.</div>
+    </aside>
+
+    <main>
+      <header class="top">
+        <div>
+          <h1>운영 <span>대시보드</span></h1>
+          <p>서버가 잘 도는지 · 오류는 없는지 · 어떤 사진이 모였는지 · 몇 명이 쓰는지</p>
+        </div>
+        <div class="controls">
+          <div class="seg glass" id="range">
+            <button data-v="1h">1시간</button><button data-v="today">오늘</button><button data-v="7d">7일</button><button data-v="all">전체</button>
+          </div>
+          <div class="live glass"><i class="dot" id="liveDot"></i>LIVE <small id="updated">—</small></div>
+          <button class="icon-btn glass" id="theme" title="테마 전환">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ① 서버 상태 -->
+      <div class="section-title" id="server">Server · 서버 상태</div>
+      <section class="grid">
+        <div class="card glass hero s5" id="hero">
+          <div class="hero-top">
+            <div class="orb" id="orb"></div>
+            <div><h2 id="heroTitle">확인 중…</h2><p id="heroSub">서버 상태를 확인하고 있어요</p></div>
+          </div>
+          <div class="slos">
+            <div class="slo inner"><div class="ring" id="ringSuccess"></div><div><b>성공률</b><small id="sloSuccess">목표 —</small></div></div>
+            <div class="slo inner" title="요청 100건 중 가장 느린 5건의 응답 시간 — 대부분의 요청이 이 시간 안에 끝나요"><div class="ring" id="ringLatency"></div><div><b>응답 속도</b><small id="sloLatency">목표 —</small></div></div>
+          </div>
+        </div>
+        <div class="card glass s7">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>서버별 상태</h3><span class="sub">도커 상자 4개 + 외부 저장소</span></div>
+          <div class="srv-list" id="servers"></div>
+        </div>
+      </section>
+
+      <!-- ② 오류 -->
+      <div class="section-title" id="errors">Errors · 오류</div>
+      <section class="grid">
+        <div class="card glass s7">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>시간대별 요청 · 오류</h3>
+            <div class="chips"><span class="chip"><i style="background:var(--lilac-2)"></i>요청</span><span class="chip"><i style="background:var(--red)"></i>오류</span><span class="chip" id="unit">—</span></div></div>
+          <div class="chart" id="cTimeline"></div>
+        </div>
+        <div class="card glass s5">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>오류 종류</h3><span class="sub" id="errSub">—</span></div>
+          <div class="err-big"><b id="errRate">—</b><span id="errCount">—</span></div>
+          <div class="err-types" id="errTypes"></div>
+          <div class="rt-label" style="margin-top:14px">최근 오류</div>
+          <div class="err-recent" id="errRecent"></div>
+        </div>
+      </section>
+
+      <!-- ③ 모인 데이터 -->
+      <div class="section-title" id="data">Data · 모인 데이터</div>
+      <section class="grid">
+        <div class="card glass s6">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span>많이 찍힌 캐릭터</h3><span class="sub" id="topSub">Top 8</span></div>
+          <div class="list" id="top"></div>
+          <div class="chips seasons" id="seasonChips"></div>
+        </div>
+        <div class="card glass s6">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>오답이 많은 캐릭터</h3><span class="sub">사용자가 ‘틀려요’로 고친 판별</span></div>
+          <div class="list" id="wrongTop"></div>
+        </div>
+      </section>
+
+      <!-- ④ 이용자 -->
+      <div class="section-title" id="users">Users · 이용자</div>
+      <section class="grid">
+        <div class="card glass s4 user-kpi">
+          <div class="uk"><span>이용자 수</span><b id="uUsers">—</b><small>기기(브라우저) 기준</small></div>
+          <div class="uk-row">
+            <div class="uk sm"><span>새 이용자</span><b id="uNew">—</b></div>
+            <div class="uk sm"><span>1인당 판별</span><b id="uPer">—</b></div>
+          </div>
+        </div>
+        <div class="card glass s8">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>시간대별 이용자</h3>
+            <div class="chips"><span class="chip"><i style="background:var(--lilac)"></i>이용자</span><span class="chip"><i style="background:var(--pink)"></i>새 이용자</span></div></div>
+          <div class="chart sm" id="cUsers"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/vendor/plotly.min.js"></script>
+  <script src="/static/common.js?v=0929a"></script>
+  <script src="/static/charts.js?v=0929a"></script>
+  <script src="/static/app.js?v=0929a"></script>
+</body>
+</html>

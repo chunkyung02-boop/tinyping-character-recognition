@@ -1,0 +1,103 @@
+# 티니핑 스캐너 — 앱 화면(WAS) + 추론 서버 + 운영 대시보드 + 재학습 서버를 한 번에
+#   켜기:  docker compose up -d --build     (처음엔 라이브러리 내려받느라 10~20분)
+#   확인:  http://localhost:8765 (앱 화면)  ·  http://localhost:8010/docs  ·  http://localhost:8501 (대시보드)
+#   끄기:  docker compose down
+#
+# 서버마다 맡은 일만:
+#   inference  사진 → 판별 (DB · 기록 없음) + 재학습 서버 신호로 모델 묶음 교체 (models/serving 읽기만)
+#   web (WAS)  앱 화면 · API 창구 · 캐릭터 정보 · 로그 모아 정제 → Supabase logs 폴더 · 사용자 기록 → Supabase users 폴더
+#              + 재학습 재료(필터 · 임시 링크) · 재학습 기록 창구
+#   dashboard  지표 화면 (데이터는 WAS를 통해서만 받음)
+#   trainer    재학습 지휘: 매일 03:00 확인 → 캐글 학습 → 채점 → 기준 통과하면 교체 (GPU 안 씀)
+# 비밀 값: web/.env (Supabase) · trainer/.env (캐글) · retrain.env (서버끼리 토큰, 자동 생성)
+name: tiniping
+
+services:
+  inference:
+    build:
+      context: .
+      dockerfile: inference-server/Dockerfile
+    image: tiniping/inference:68cls
+    ports:
+      - "8010:8010"
+    env_file:
+      - path: retrain.env                # RELOAD_TOKEN (재학습 서버만 교체 요청)
+        required: false
+    environment:                         # 재학습 버전이 없을 때 쓰는 이미지 안 68종 모델
+      MODEL_DIR: /app/models/teeniping_siglip2_68
+      ML_MODEL: /app/ml/v2/lda64.joblib
+      MODEL_ROOT: /models
+    volumes:
+      - ./models/serving:/models:ro      # 재학습 버전 폴더 (v001 · v002 … · current.json) — 읽기만
+    gpus: all                            # 노트북 GPU 사용 (NVIDIA)
+    restart: unless-stopped
+
+  web:                                   # 앱 화면 + 중간 서버(WAS)
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: tiniping/web:latest
+    ports:
+      - "8765:8765"
+    env_file:
+      - path: web/.env                   # Supabase URL · Secret 키 (없으면 로그·사용자 기록 저장 안 됨)
+        required: false
+      - path: retrain.env                # TRAINER_TOKEN (재학습 서버 창구)
+        required: false
+    environment:
+      INFER_URL: http://inference:8010
+      TRAINER_URL: http://trainer:8020
+      OPS_TOKEN: ${OPS_TOKEN:-}          # 대시보드만 로그를 읽도록 (프로젝트 폴더 .env 에 있는 값)
+    volumes:
+      - was-data:/app/data               # Supabase 로 못 보낸 기록을 잠시 모아 두는 곳 (outbox)
+    depends_on:
+      - inference
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    image: tiniping/dashboard:latest
+    ports:
+      - "8501:8501"
+    environment:
+      WAS_URL: http://web:8765           # 같은 도커 네트워크 안에서 서비스 이름으로 연결
+      OPS_TOKEN: ${OPS_TOKEN:-}
+    depends_on:
+      - web
+    restart: unless-stopped
+
+  trainer:                               # 재학습 서버 (포트는 도커 안에서만 — 버튼은 WAS 를 거쳐 옴)
+    build:
+      context: .
+      dockerfile: trainer/Dockerfile
+    image: tiniping/trainer:latest
+    env_file:
+      - path: trainer/.env               # KAGGLE_USERNAME · KAGGLE_API_TOKEN (없으면 '캐글 연결 전')
+        required: false
+      - path: retrain.env                # TRAINER_TOKEN · RELOAD_TOKEN
+        required: false
+    environment:                         # 재학습 기준 숫자 (바꾸면 docker compose up -d 로 반영)
+      RETRAIN_MIN_NEW: "30"              # 자동 시작: 새 사진 수
+      RETRAIN_DAILY_CAP: "20"            # 한 사람 하루 최대 장수
+      RETRAIN_USER_PER_CLASS: "35"       # 캐릭터당 사용자 학습 사진 최대
+      RETRAIN_TEST_RATIO: "0.2"          # 사용자 사진 중 시험용
+      RETRAIN_F1_TOLERANCE: "0.5"        # 원본 macro-F1 허용 하락 (%p)
+      RETRAIN_MIN_USER_TEST: "20"        # 사용자 시험 최소 장수 (적으면 실사 정확도로 비교)
+      RETRAIN_DIRECT_MIN: "99.5"         # '확실한 답만' 정확도 최소 (%)
+      RETRAIN_KAGGLE_TIMEOUT_MIN: "180"  # 캐글 제한 시간 (분)
+      RETRAIN_KEEP_VERSIONS: "5"         # 남길 모델 버전 수 (나머지는 _보관)
+      RETRAIN_SCHEDULE_HOUR: "3"         # 매일 확인 시각 (한국 시간)
+    volumes:
+      - ./models/serving:/models         # 새 버전 저장 · current.json (쓰기는 여기서만)
+      - trainer-state:/app/state         # 마지막 확인 날짜 · 캐글 결과 · 회차 상태
+    depends_on:
+      - web
+      - inference
+    restart: unless-stopped
+
+volumes:
+  usage-data:                            # 예전 구조의 사용 기록(SQLite) — Supabase 로 옮기기 전까지 보관
+  was-data:                              # WAS 보내기 대기열
+  trainer-state:                         # 재학습 서버 기억

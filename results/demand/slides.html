@@ -1,0 +1,410 @@
+<title>티니핑을 모르는 사람들</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  :root{
+    --ground:#F6F4F8;
+    --surface:#FFFFFF;
+    --ink:#1F1B26;
+    --ink-soft:#615A6E;
+    --ink-faint:#9A93A6;
+    --line:#E2DDE8;
+    --accent:#D62E6E;
+    --accent-soft:#FCE7EF;
+    --grey-bar:#C7C1D0;
+    --warn:#B26A12;
+    --warn-soft:#FBF0DF;
+    --shadow:0 1px 2px rgba(31,27,38,.06), 0 12px 32px rgba(31,27,38,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#141119;
+      --surface:#1D1926;
+      --ink:#F2EEF6;
+      --ink-soft:#ADA4BB;
+      --ink-faint:#7A7189;
+      --line:#302A3D;
+      --accent:#FF6E9E;
+      --accent-soft:#3A1B2A;
+      --grey-bar:#4A4358;
+      --warn:#E0A75A;
+      --warn-soft:#332715;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#141119;
+    --surface:#1D1926;
+    --ink:#F2EEF6;
+    --ink-soft:#ADA4BB;
+    --ink-faint:#7A7189;
+    --line:#302A3D;
+    --accent:#FF6E9E;
+    --accent-soft:#3A1B2A;
+    --grey-bar:#4A4358;
+    --warn:#E0A75A;
+    --warn-soft:#332715;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--ground);
+    color:var(--ink);
+    font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.65;
+    padding:0 16px;
+  }
+  .deck{max-width:960px;margin:0 auto;padding-block:20px 12px}
+
+  .rail{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .rail-title{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);white-space:nowrap;
+  }
+  .dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+  .dot{
+    flex:1 1 14px;min-width:14px;height:4px;border:0;padding:0;border-radius:2px;
+    background:var(--line);cursor:pointer;transition:background .18s;
+  }
+  .dot[aria-current="true"]{background:var(--accent)}
+  .dot:hover{background:var(--ink-faint)}
+  .dot:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  .stage{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:clamp(22px,4vw,44px);
+    min-height:clamp(400px,62vh,580px);
+    display:flex;flex-direction:column;
+  }
+  .slide{display:flex;flex-direction:column;gap:18px;flex:1}
+  .eyebrow{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);
+  }
+  .eyebrow.muted{color:var(--ink-faint)}
+  h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;text-wrap:balance;margin:0;letter-spacing:-.01em}
+  h1{font-size:clamp(30px,5.6vw,50px);line-height:1.18}
+  h2{font-size:clamp(22px,3.4vw,32px);line-height:1.28}
+  p{margin:0}
+  .lead{font-size:clamp(15px,1.7vw,18px);color:var(--ink-soft);max-width:62ch}
+  .note{font-size:13px;color:var(--ink-faint);max-width:70ch}
+  strong{font-weight:700;color:var(--ink)}
+  .hl{color:var(--accent);font-weight:700}
+  code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em;background:var(--ground);padding:1px 5px;border-radius:4px}
+
+  .cover{justify-content:center;gap:22px}
+  .cover-meta{
+    display:flex;flex-wrap:wrap;gap:8px 22px;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;color:var(--ink-faint);
+    border-top:1px solid var(--line);padding-top:16px;
+  }
+  .thesis{
+    border-left:3px solid var(--accent);padding:2px 0 2px 16px;
+    font-size:clamp(15px,1.9vw,19px);color:var(--ink);max-width:56ch;
+  }
+
+  .figs{display:flex;flex-wrap:wrap;gap:12px}
+  .fig{
+    flex:1 1 150px;border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;display:flex;flex-direction:column;gap:2px;
+  }
+  .fig.lead-fig{border-color:var(--accent);background:var(--accent-soft)}
+  .fig-num{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;
+    font-size:clamp(24px,3.6vw,34px);font-weight:600;line-height:1.1;
+  }
+  .fig.lead-fig .fig-num{color:var(--accent)}
+  .fig-lab{font-size:12px;color:var(--ink-soft)}
+
+  .chart{display:flex;flex-direction:column;gap:11px}
+  .row{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:12px}
+  .row-lab{font-size:13px;font-weight:500;text-align:right;color:var(--ink-soft)}
+  .row.on .row-lab{color:var(--accent);font-weight:700}
+  .track{display:flex;align-items:center;gap:9px;min-width:0}
+  .bar{height:20px;border-radius:0 4px 4px 0;background:var(--grey-bar);min-width:2px}
+  .row.on .bar{background:var(--accent)}
+  .bar-val{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;
+    font-size:13px;color:var(--ink-soft);white-space:nowrap;
+  }
+  .row.on .bar-val{color:var(--accent);font-weight:600}
+  .axis{
+    grid-column:2;font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:5px;
+  }
+  .two-up{display:flex;flex-wrap:wrap;gap:26px}
+  .two-up>*{flex:1 1 260px;min-width:0}
+  .sub{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:10px}
+
+  .tbl-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:420px}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);font-weight:700}
+  td.n,th.n{text-align:right;font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  tr.on td{background:var(--accent-soft);color:var(--ink);font-weight:700}
+
+  .quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  blockquote{
+    margin:0;padding:14px 16px;border-radius:10px;background:var(--ground);
+    border:1px solid var(--line);font-size:14px;line-height:1.6;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  blockquote cite{
+    font-style:normal;font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;color:var(--ink-faint);
+  }
+  .u{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}
+
+  ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+  ol.steps li{display:grid;grid-template-columns:30px 1fr;gap:14px;align-items:start}
+  ol.steps li::before{
+    counter-increment:s;content:counter(s);
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;font-weight:600;
+    color:var(--accent);background:var(--accent-soft);border-radius:50%;
+    width:30px;height:30px;display:grid;place-items:center;
+  }
+  .warn-note{
+    background:var(--warn-soft);border:1px solid var(--warn);border-radius:10px;
+    padding:12px 15px;font-size:13px;color:var(--ink);
+  }
+  .warn-note b{color:var(--warn)}
+
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+  .count{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  .btns{display:flex;gap:8px}
+  button.nav{
+    font-family:inherit;font-size:13px;font-weight:500;
+    padding:8px 16px;border-radius:8px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s;
+  }
+  button.nav:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  button.nav:disabled{opacity:.38;cursor:default}
+  button.nav:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .hint{font-size:12px;color:var(--ink-faint)}
+  @media (max-width:620px){.hint{display:none}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="deck">
+  <div class="rail">
+    <span class="rail-title">티니핑 인식 수요</span>
+    <div class="dots" id="dots" role="tablist" aria-label="슬라이드 이동"></div>
+  </div>
+
+  <div class="stage">
+
+    <section class="slide cover" data-t="표지">
+      <span class="eyebrow">MLDL Project · 문제 정의</span>
+      <h1>사람들은 티니핑을<br>보고도 이름을 모른다</h1>
+      <p class="thesis">그리고 그 현상은 다른 인기 캐릭터 IP보다 <span class="hl">통계적으로 유의하게</span> 심하다.</p>
+      <div class="cover-meta">
+        <span>분석일 2026-09-16</span>
+        <span>네이버 지식iN · 카페 · 블로그</span>
+        <span>질문글 877건 (중복 제거)</span>
+      </div>
+    </section>
+
+    <section class="slide" data-t="문제" hidden>
+      <span class="eyebrow">1단계 — 문제가 실재한다</span>
+      <h2>“이 티니핑 이름 뭔가요?” 877건</h2>
+      <p class="lead">네이버에서 티니핑의 이름·종류를 묻는 글을 수집했다. 원본 1,164행 중 동일 링크 287행을 제거한 결과다.</p>
+      <div class="figs">
+        <div class="fig lead-fig"><span class="fig-num">877</span><span class="fig-lab">유니크 질문글</span></div>
+        <div class="fig"><span class="fig-num">83.0%</span><span class="fig-lab">이름을 묻는 글 (728건)</span></div>
+        <div class="fig"><span class="fig-num">9.0%</span><span class="fig-lab">종류를 묻는 글 (79건)</span></div>
+        <div class="fig"><span class="fig-num">54%</span><span class="fig-lab">지식iN 비중 (475건)</span></div>
+      </div>
+      <p class="note">중복을 제거하지 않으면 1,164건으로 과대 집계된다. 본 자료의 모든 수치는 링크 기준 중복 제거 후 값이다.</p>
+    </section>
+
+    <section class="slide" data-t="분포" hidden>
+      <span class="eyebrow">1단계 — 무엇을, 어디서 묻는가</span>
+      <h2>질문의 열에 아홉은 “이름”</h2>
+      <div class="two-up">
+        <div>
+          <p class="sub">질문 유형 (n=877)</p>
+          <div class="chart">
+            <div class="row on"><span class="row-lab">이름</span><span class="track"><span class="bar" style="width:100%"></span><span class="bar-val">728</span></span></div>
+            <div class="row"><span class="row-lab">종류</span><span class="track"><span class="bar" style="width:10.9%"></span><span class="bar-val">79</span></span></div>
+            <div class="row"><span class="row-lab">구분</span><span class="track"><span class="bar" style="width:4.5%"></span><span class="bar-val">33</span></span></div>
+            <div class="row"><span class="row-lab">구매</span><span class="track"><span class="bar" style="width:3.6%"></span><span class="bar-val">26</span></span></div>
+            <div class="row"><span class="row-lab">복합</span><span class="track"><span class="bar" style="width:1.5%"></span><span class="bar-val">11</span></span></div>
+            <div class="axis">0 ————————————————— 728건</div>
+          </div>
+        </div>
+        <div>
+          <p class="sub">수집 출처 (n=877)</p>
+          <div class="chart">
+            <div class="row"><span class="row-lab">지식iN</span><span class="track"><span class="bar" style="width:100%"></span><span class="bar-val">475</span></span></div>
+            <div class="row"><span class="row-lab">카페</span><span class="track"><span class="bar" style="width:66.9%"></span><span class="bar-val">318</span></span></div>
+            <div class="row"><span class="row-lab">블로그</span><span class="track"><span class="bar" style="width:17.7%"></span><span class="bar-val">84</span></span></div>
+            <div class="axis">0 ————————————————— 475건</div>
+          </div>
+          <p class="note" style="margin-top:14px">Q&amp;A 플랫폼(지식iN)과 육아 카페 양쪽에서 동시에 나타난다. 특정 커뮤니티의 국지적 현상이 아니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide cover" data-t="반론" hidden>
+      <span class="eyebrow muted">예상 반론</span>
+      <h2>“티니핑이 인기라서<br>글이 많은 것뿐 아닌가?”</h2>
+      <p class="lead">타당한 지적이다. 절대 건수만으로는 인기도 효과와 구분되지 않는다.<br>그래서 <strong>브랜드 전체 글 수로 나눈 비율</strong>로 다시 본다.</p>
+      <p class="thesis">질문 밀도 = 이름·종류 질문글 ÷ 브랜드 전체 글</p>
+    </section>
+
+    <section class="slide" data-t="밀도" hidden>
+      <span class="eyebrow">2단계 — 핵심 근거</span>
+      <h2>비율로 보면 티니핑이 1위다</h2>
+      <div class="chart">
+        <div class="row on"><span class="row-lab">티니핑</span><span class="track"><span class="bar" style="width:81%"></span><span class="bar-val">11.35%</span></span></div>
+        <div class="row"><span class="row-lab">산리오</span><span class="track"><span class="bar" style="width:64%"></span><span class="bar-val">8.97%</span></span></div>
+        <div class="row"><span class="row-lab">포켓몬</span><span class="track"><span class="bar" style="width:43.4%"></span><span class="bar-val">6.07%</span></span></div>
+        <div class="axis">0% ——————————————————— 14%</div>
+      </div>
+      <div class="figs">
+        <div class="fig lead-fig"><span class="fig-num">1.87배</span><span class="fig-lab">포켓몬 대비 질문 밀도</span></div>
+        <div class="fig lead-fig"><span class="fig-num">1.27배</span><span class="fig-lab">산리오 대비 질문 밀도</span></div>
+        <div class="fig"><span class="fig-num">175배</span><span class="fig-lab">포켓몬이 티니핑보다 많은 전체 글 수</span></div>
+      </div>
+      <p class="note">포켓몬은 글이 175배 많지만 이름을 묻는 비율은 절반 수준이다. 즉 “글이 많아서”가 아니라 <strong>티니핑이 유독 식별하기 어려운 IP</strong>라는 뜻이다.</p>
+    </section>
+
+    <section class="slide" data-t="검정" hidden>
+      <span class="eyebrow">2단계 — 우연이 아니다</span>
+      <h2>두 비율 검정: 모두 p &lt; 0.001</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>IP</th><th class="n">이름·종류 질문글</th><th class="n">브랜드 전체 글</th><th class="n">질문 밀도</th><th class="n">z</th><th class="n">p</th></tr>
+          </thead>
+          <tbody>
+            <tr class="on"><td>티니핑</td><td class="n">651</td><td class="n">5,735</td><td class="n">11.35%</td><td class="n">기준</td><td class="n">—</td></tr>
+            <tr><td>산리오</td><td class="n">2,426</td><td class="n">27,042</td><td class="n">8.97%</td><td class="n">5.61</td><td class="n">2.0e-08</td></tr>
+            <tr><td>포켓몬</td><td class="n">60,783</td><td class="n">1,002,147</td><td class="n">6.07%</td><td class="n">16.68</td><td class="n">&lt;1e-15</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lead">두 비율 z-검정 결과, 티니핑의 질문 밀도가 높은 것은 <span class="hl">표본 변동으로 설명되지 않는다</span>.</p>
+      <p class="note">동일한 검색어 구조(“○○ 이름 뭐예요”, “이 ○○ 누구” 등 4종)를 3개 IP에 똑같이 적용해 수집했으므로, 수집 방식에서 오는 편향은 세 IP에 공통으로 작용한다.</p>
+    </section>
+
+    <section class="slide" data-t="목소리" hidden>
+      <span class="eyebrow">3단계 — 실제 사용자의 말</span>
+      <h2>검색을 해봤지만, 못 찾았다</h2>
+      <div class="quotes">
+        <blockquote>“이 티니핑 이름 뭔가요? 친구랑 <span class="u">아무리 찾아도 안 나와요</span> ㅠ”<cite>지식iN</cite></blockquote>
+        <blockquote>“아들이 티니핑 열쇠고리를 가져왔어요. 이름을 알려달라는데 <span class="u">검색해도 모르겠어요</span>… <span class="u">싹싹핑을 의심했는데 살짝 다르게 생겼고</span>”<cite>카페</cite></blockquote>
+        <blockquote>“넘 궁금한데 <span class="u">종류가 많아서 못 찾겠어요</span> ㅜ”<cite>지식iN</cite></blockquote>
+        <blockquote>“조카 프사에 있는 앤데.. <span class="u">선물을 해주려 해도 뭔지 몰라서 못 찾는 중</span>이에요”<cite>지식iN</cite></blockquote>
+      </div>
+      <p class="note">877건 대부분이 <strong>사진을 첨부하고</strong> 이름을 묻는 형태다. 보고 있는데도 이름에 도달하지 못한다.</p>
+    </section>
+
+    <section class="slide" data-t="실패지점" hidden>
+      <span class="eyebrow">3단계 — 무엇이 막고 있나</span>
+      <h2>텍스트 검색으로는 풀 수 없는 문제</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>실패 지점</th><th>근거 문장</th><th>모델의 해결 방식</th></tr></thead>
+          <tbody>
+            <tr><td><strong>검색어를 만들 수 없음</strong><br><span class="note">이름을 모르니 질의어가 없다</span></td><td>“검색해도 모르겠어요”</td><td>이미지 입력 → 이름 출력</td></tr>
+            <tr><td><strong>캐릭터 수가 과다</strong><br><span class="note">눈으로 대조할 수 있는 양을 넘음</span></td><td>“종류가 많아서 못 찾겠어요”</td><td>전체 클래스 자동 분류</td></tr>
+            <tr><td><strong>유사 캐릭터 혼동</strong><br><span class="note">색·형태가 비슷해 오인</span></td><td>“싹싹핑을 의심했는데 살짝 다르게 생겼고”</td><td>미세 차이 구분 (fine-grained)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lead">세 지점 모두 <span class="hl">이미지 기반 캐릭터 분류 모델</span>이 정확히 겨냥하는 문제다.</p>
+    </section>
+
+    <section class="slide" data-t="결론" hidden>
+      <span class="eyebrow">결론</span>
+      <h2>수요는 확인됐고, 해법은 특정된다</h2>
+      <ol class="steps">
+        <li><span><strong>문제는 실재한다.</strong> 티니핑 이름·종류를 묻는 글 877건을 확인했으며, 그중 83%가 이름 질문이다.</span></li>
+        <li><span><strong>인기도 효과가 아니다.</strong> 질문 밀도 기준 포켓몬의 1.87배, 산리오의 1.27배이며 두 비교 모두 p &lt; 0.001로 유의하다.</span></li>
+        <li><span><strong>해법은 이미지 분류다.</strong> 실패 원인이 “보고도 검색할 수 없음”이므로 텍스트 검색으로는 해결되지 않는다.</span></li>
+      </ol>
+      <p class="thesis">→ 티니핑 캐릭터 이미지 인식 모델을 만든다.</p>
+    </section>
+
+    <section class="slide" data-t="한계" hidden>
+      <span class="eyebrow muted">데이터 한계 — 먼저 밝힌다</span>
+      <h2>이 근거가 말하지 않는 것</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>한계</th><th>영향</th><th>대응</th></tr></thead>
+          <tbody>
+            <tr><td>검색어 간 글 중복 가능</td><td>11.35%는 과대 추정 가능</td><td><strong>상한 추정치</strong>로 표기. 3개 IP 동일 기준이므로 비교 자체는 유효</td></tr>
+            <tr><td>작성일 결측 92%<br><span class="note">877건 중 67건만 보유</span></td><td>추이 분석 불가</td><td><strong>시간 추이 주장을 하지 않음</strong></td></tr>
+            <tr><td>검색 노출 편향</td><td>전수가 아님</td><td>“전수”가 아닌 <strong>표본조사</strong>로 표현</td></tr>
+            <tr><td>수집 방식의 순환논리 위험<br><span class="note">“이름 뭐예요”로 찾은 글이 이름 질문인 것은 당연</span></td><td>1단계 단독으로는 약함</td><td><strong>2단계 밀도 비교가 방어 장치</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="warn-note"><b>발표 시 주의</b> — 877건은 표본이지 전수가 아니며, 밀도값은 상한 추정치다. 이 두 가지를 먼저 말하고 들어가면 질의응답에서 같은 지적을 선점할 수 있다.</p>
+      <p class="note">재현: <code>python src/analyze_demand.py</code> → 결과 <code>results/demand/</code></p>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <span class="count" id="count">01 / 10</span>
+    <span class="hint">← → 방향키로 이동</span>
+    <span class="btns">
+      <button class="nav" id="prev" type="button">이전</button>
+      <button class="nav" id="next" type="button">다음</button>
+    </span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsBox = document.getElementById('dots');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var count = document.getElementById('count');
+  var i = 0;
+
+  var dots = slides.map(function(s, n){
+    var b = document.createElement('button');
+    b.className = 'dot';
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.title = (n + 1) + '. ' + s.dataset.t;
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', function(){ go(n); });
+    dotsBox.appendChild(b);
+    return b;
+  });
+
+  function pad(n){ return n < 10 ? '0' + n : String(n); }
+
+  function go(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, k){ s.hidden = k !== i; });
+    dots.forEach(function(d, k){ d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    count.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  }
+
+  prev.addEventListener('click', function(){ go(i - 1); });
+  next.addEventListener('click', function(){ go(i + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(i - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(slides.length - 1); }
+  });
+
+  go(0);
+})();
+</script>

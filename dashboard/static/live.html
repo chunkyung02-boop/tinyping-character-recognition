@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실시간 요청 · Tiniping</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 발표 라이브 시연용 — 앱에서 방금 찍은 요청이 WAS → 로그 DB → 여기로 2초마다 */
+:root{--ink:#231A3D;--ink2:#4A3F66;--muted:#8E83A8;--pink:#E0559A;--violet:#7B5CE0;--mint:#1FAE8F;--amber:#E8912E;--line:#ECE4FA}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:linear-gradient(160deg,#F4F0FF,#FFF1F7);overflow:hidden}
+.wrap{display:flex;flex-direction:column;height:100%;padding:22px 26px;gap:16px}
+.top{display:flex;align-items:center;gap:14px}
+.top h1{margin:0;font-size:26px;letter-spacing:-.5px}
+.live{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:14px;font-weight:600;color:var(--mint)}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(31,174,143,.5);animation:pulse 1.6s infinite}
+.live.off{color:var(--pink)}.live.off i{background:var(--pink);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(31,174,143,0)}100%{box-shadow:0 0 0 0 rgba(31,174,143,0)}}
+.top small{margin-left:auto;font-size:14px;color:var(--muted)}
+.path{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2)}
+.path span{padding:6px 12px;border-radius:12px;background:#fff;border:1.5px solid var(--line)}
+.path span.ok{border-color:rgba(31,174,143,.45);color:#16836D}
+.path span.bad{border-color:rgba(224,85,154,.5);color:var(--pink)}
+.path b{color:var(--muted);font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.k{padding:14px 18px;border-radius:18px;background:#fff;border:1.5px solid var(--line);box-shadow:0 14px 28px -22px rgba(90,50,160,.5)}
+.k span{font-size:14px;color:var(--muted)}.k b{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.15}
+.k b small{font-size:16px;color:var(--muted);font-weight:500;margin-left:3px}
+.feed{flex:1;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:86px 60px 1fr 170px 120px 80px;align-items:center;gap:14px;padding:10px 16px;border-radius:18px;background:#fff;border:1.5px solid var(--line)}
+.row.new{animation:flash 2.4s ease}
+@keyframes flash{0%{transform:translateY(-10px);opacity:0;box-shadow:0 0 0 3px rgba(224,85,154,.8)}15%{opacity:1;transform:none}100%{box-shadow:0 0 0 0 rgba(224,85,154,0)}}
+.row time{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#F4EEFF}
+.row .nm b{display:block;font-size:21px;letter-spacing:-.3px}.row .nm span{font-size:13px;color:var(--muted)}
+.cb{position:relative;height:12px;border-radius:6px;background:#F0EAFB}.cb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#A78BFA,#E0559A)}
+.cb em{position:absolute;right:0;top:-20px;font-style:normal;font-size:13px;font-weight:700}
+.cb u{position:absolute;left:60%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.tag{justify-self:start;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;color:#fff}
+.tag.d{background:var(--mint)}.tag.r{background:var(--amber)}.tag.e{background:var(--pink)}
+.ms{font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.empty{margin:auto;text-align:center;color:var(--muted);font-size:20px;line-height:1.6}
+.empty b{display:block;font-size:26px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>실시간 요청</h1><span class="live" id="live"><i></i>연결 중</span><small id="upd"></small></div>
+  <div class="path" id="path"><span>앱</span><b>→</b><span id="p-was">WAS</span><b>→</b><span id="p-inf">추론 서버</span><b>→</b><span id="p-db">로그 DB</span><b>→</b><span class="ok">대시보드</span></div>
+  <div class="kpis">
+    <div class="k"><span>오늘 앱 요청</span><b id="k-req">0<small>건</small></b></div>
+    <div class="k"><span>이용자</span><b id="k-usr">0<small>명</small></b></div>
+    <div class="k"><span>서버 처리 (중앙값)</span><b id="k-ms">-<small>ms</small></b></div>
+  </div>
+  <div class="feed" id="feed"><div class="empty"><b>아직 오늘 요청이 없어요</b>앱에서 사진을 찍으면 2초 안에 여기에 나타나요</div></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const seen = new Set();
+  const qs = new URLSearchParams(location.search);          // 확인용: ?range=all&source=all
+  const API = `/api/metrics?range=${qs.get("range") || "today"}&source=${qs.get("source") || "app"}`;
+  let first = true;
+  const hhmmss = (t) => (t || "").slice(11, 19);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function row(r) {
+    const ok = r.status === "ok";
+    const tag = !ok ? '<span class="tag e">오류</span>' : r.review ? '<span class="tag r">후보 3개</span>' : '<span class="tag d">바로 답</span>';
+    const c = ok && r.conf != null ? Math.round(r.conf * 100) : 0;
+    const img = r.name ? `<img src="/api/thumb/${encodeURIComponent(r.name)}" alt="" onerror="this.style.visibility='hidden'">` : "<img alt=''>";
+    const fb = r.fb === "ok" ? " · 사용자: 맞아요" : r.fb ? ` · 사용자: ${esc(r.fb)}` : "";
+    return `<div class="row${!first && !seen.has(r.id) ? " new" : ""}"><time>${hhmmss(r.t)}</time>${img}`
+      + `<div class="nm"><b>${ok ? esc(r.name || "-") : esc(r.status)}</b><span>${esc(r.season || "")}${fb}</span></div>`
+      + `<div class="cb"><i style="width:${c}%"></i><u></u><em>확신도 ${ok ? (r.conf || 0).toFixed(2) : "-"}</em></div>${tag}`
+      + `<div class="ms">${r.ms != null ? Math.round(r.ms) + "ms" : "-"}</div></div>`;
+  }
+  async function tick() {
+    try {
+      const d = await (await fetch(API, { cache: "no-store" })).json();
+      const k = d.kpi;
+      $("k-req").innerHTML = (k ? k.requests : 0) + "<small>건</small>";
+      $("k-usr").innerHTML = (k ? k.users : 0) + "<small>명</small>";
+      $("k-ms").innerHTML = (k && k.lat_p50 != null ? Math.round(k.lat_p50) : "-") + "<small>ms</small>";
+      const live = (d.live || []).slice(0, 6);
+      if (live.length) $("feed").innerHTML = live.map(row).join("");
+      live.forEach((r) => seen.add(r.id));
+      first = false;
+      $("live").className = "live"; $("live").lastChild.textContent = "LIVE";
+      $("upd").textContent = "갱신 " + (d.generated_at || "").slice(11, 19) + " · 2초마다";
+    } catch (e) {
+      $("live").className = "live off"; $("live").lastChild.textContent = "연결 끊김";
+    }
+  }
+  async function health() {
+    try {
+      const h = await (await fetch("/api/health", { cache: "no-store" })).json();
+      const set = (id, ok) => { $(id).className = ok ? "ok" : "bad"; };
+      set("p-was", !!h.up); set("p-inf", !!(h.model && h.model.loaded)); set("p-db", !!(h.was && h.was.supabase && h.was.supabase.enabled));
+    } catch (e) { ["p-was", "p-inf", "p-db"].forEach((id) => { $(id).className = "bad"; }); }
+  }
+  tick(); health();
+  setInterval(tick, 2000); setInterval(health, 5000);
+})();
+</script>
+</body>
+</html>

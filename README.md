@@ -1,44 +1,73 @@
-# 티니핑 캐릭터 인식 & 굿즈 추천 서비스
+# 티니핑 판별기 — 사진 한 장으로 티니핑 68종 이름 찾기
 
-사진 한 장으로 티니핑 캐릭터를 분류하고, 해당 캐릭터의 굿즈를 추천하는 AI Vision 서비스
+사진 한 장을 올리면 티니핑 **68종 중 이름을 찾아 주고**, 연관 상품까지 보여 주는 AI 서비스입니다.
+**데이터 수집 → EDA → 모델 학습 → 서버 구축 → 배포 → 재학습 자동화**까지 한 사이클을 직접 구현했습니다.
 
-## 서비스 흐름
+> 팀 2명 (장준 · 전경민) · 2026.09.09 ~ 2026.09.30 · POTENUP AI 4기 AI 에이전트 트랙
+> 이 프로젝트는 비상업적 학습·포트폴리오 목적이며, 티니핑 캐릭터의 저작권은 SAMG엔터테인먼트에 있습니다.
 
-📷 사진 업로드 → 🤖 캐릭터 분류 → 💗 결과 + Grad-CAM → 🛍️ 굿즈 추천
+## 결과
+
+| 지표 | 값 | 비고 |
+|---|---|---|
+| 68종 정확도 | **98.8%** | 시험 1,360장 (7:1:2 분할) |
+| 바로 답한 사진의 정확도 | **99.84%** | 전체의 93.1% (1,266장 중 오답 2장) |
+| 사진 1장 수집 시간 | 약 30초 → **0.6초** | 직접 만든 수집 툴 |
+| 실제 장난감 사진 실전 테스트 | 94.0% | 800장 × 5조건 (흔들린 사진 85.8%) |
+| 서버 처리 시간 | 보통 37ms | 느린 5%도 122ms (목표 200ms) |
+| 자동 재학습 | 1회 21분 | 기준 미달 모델은 교체하지 않음 |
+
+## 어떻게 판단하나
+
+```
+사진 ─▶ SigLIP2 (미세조정) ─▶ DL 확신도
+        └─▶ 특징 벡터 ─▶ LDA + kNN ─▶ ML 의견
+두 의견이 같고 확신도가 기준 이상  →  바로 답
+그렇지 않으면                    →  후보 3종 제시
+```
+
+틀릴 바에는 후보를 보여 주는 쪽을 택했습니다. 바로 답한 사진의 정확도 99.84%는 이 규칙에서 나옵니다.
+
+## 구조
+
+```
+앱 ─▶ WAS(web) ─▶ 추론 서버(inference-server) ─▶ WAS ─▶ DB(Supabase) 조회 ─▶ 앱
+                        └─ 오답 · 피드백 ─▶ 재학습 서버(trainer, Kaggle GPU) ─▶ 채점 ─▶ 교체 판단
+```
+
+- 서버를 기능별로 나눠 한곳에 트래픽이 몰리지 않게 했습니다.
+- 재학습 서버를 따로 두어 서비스 중단 없이 모델을 교체합니다.
+- 앱 · 추론 서버 · 대시보드 · 재학습 서버를 Docker Compose로 묶었습니다.
+
+## 폴더
+
+| 폴더 | 내용 |
+|---|---|
+| `src/` | 이미지 수집 스크립트 (구글 · 유튜브 · 네이버 검색 API) |
+| `tool/` | 수집 툴 (캡처 저장기 · 영상 프레임 추출기) |
+| `ml/` | LDA + kNN (ML 확인 모델) |
+| `inference-server/` | 추론 서버 (FastAPI) |
+| `web/` | WAS (FastAPI) |
+| `trainer/` | 자동 재학습 서버 |
+| `dashboard/` | 운영 · 모델 대시보드 (Streamlit) |
+| `frontend/` | 앱 화면 (React · TypeScript) |
+| `notebooks/` | EDA · 학습 노트북 |
+| `results/` | 평가 결과 |
+| `docs/` | 설계 · 재학습 · 운영 문서 |
+
+## 실행
+
+```bash
+# 각 서버 폴더의 .env.example 을 .env 로 복사해 값을 채웁니다
+docker compose up
+```
+
+## 이 저장소에 없는 것
+
+- **학습 데이터와 원본 사진**: 저작권과 용량 문제로 올리지 않았습니다.
+- **학습된 모델 파일**: 용량이 커서 올리지 않았습니다.
+- **API 키 · 토큰**: `.env` 는 올리지 않고 `.env.example` 만 있습니다.
 
 ## 기술 스택
 
-- **ML/DL**: PyTorch, torchvision, Grad-CAM
-- **Data**: Albumentations, icrawler, Pillow
-- **Web**: Streamlit (MVP) → FastAPI (고도화)
-- **Deploy**: Docker, Streamlit Cloud
-
-## 프로젝트 구조
-
-```
-├── data/
-│   ├── raw/          # 수집된 원본 이미지 (캐릭터별 폴더)
-│   └── processed/    # 전처리된 이미지 (train/val/test)
-├── models/           # 학습된 모델 파일
-├── notebooks/        # 실험용 Jupyter Notebook
-├── src/              # 소스 코드
-│   └── collect_images.py  # 이미지 수집 스크립트
-├── results/          # 평가 결과, Grad-CAM 시각화
-└── requirements.txt
-```
-
-## 대상 캐릭터 (시즌 1)
-
-하츄핑 · 바로핑 · 해핑 · 아자핑 · 차차핑 · 무럭핑 · 방글핑 · 키키핑
-
-## 설치 & 실행
-
-```bash
-pip install -r requirements.txt
-python src/collect_images.py  # 이미지 수집
-```
-
-## 비고
-
-이 프로젝트는 비상업적 학습/포트폴리오 목적으로 제작되었습니다.
-티니핑 캐릭터의 저작권은 SAMG 엔터테인먼트에 있습니다.
+PyTorch · Hugging Face (SigLIP2) · scikit-learn (LDA · kNN) · FastAPI · Docker Compose · Supabase · Kaggle API · React · TypeScript · Streamlit

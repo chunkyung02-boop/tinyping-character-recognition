@@ -44,3 +44,39 @@ desktop.ini
 
 # Results (regeneratable)
 results/gradcam/*.png
+out/
+# 사용 기록 (usage.db)
+inference-server/data/
+
+# 학습 회차별 모델 (회차당 약 370MB) - 결과 파일(json/png/txt)은 올라감
+runs/*/model/
+
+# 자동 재학습 (비밀 토큰 · 캐글 열쇠 · 올릴 파일 · 모델 버전)
+retrain.env
+trainer/.env
+trainer/_staging/
+models/serving/
+
+# --- 공개 저장소 안전장치: 데이터 · 영상 · 모델 · 캡처 · 개인 문서는 올리지 않음 ---
+data/
+weights/
+runs/
+*.mp4
+*.mp3
+*.mhtml
+*.npz
+*.safetensors
+*.pt
+*.pth
+*.glb
+*.pptx
+frontend/reference/
+frontend/model-source/
+dashboard/assets/thumbs/
+tool/캡쳐저장기/*hashes.json
+**/_보관/
+tiniping-needs/
+movieToTeeniping/
+aki/
+프로젝트 *.html
+작업현황_*.html

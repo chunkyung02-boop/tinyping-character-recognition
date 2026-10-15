@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>모델 · 재학습 · Tiniping Ops</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>" />
+  <link rel="stylesheet" href="/static/style.css?v=0929a" />
+  <link rel="stylesheet" href="/static/retrain.css?v=0929a" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "light"; } catch (e) {}</script>
+</head>
+<body>
+  <div class="bg"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+    <span class="sphere sp1"></span><span class="sphere sp2"></span><span class="sphere sp3"></span><span class="ring-deco"></span></div>
+
+  <div class="app">
+    <aside class="side glass">
+      <div class="brand">
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+        <div><b>Tiniping Scanner</b><small>ML Ops Console</small></div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="/#server"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>서버 상태</a>
+        <a href="/#errors"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>오류</a>
+        <a href="/#data"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>모인 데이터</a>
+        <a href="/#users"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>이용자</a>
+        <i class="nav-sep"></i>
+        <a href="/retrain" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>모델 · 재학습</a>
+      </nav>
+
+      <div class="side-status inner">
+        <div class="title"><i class="dot" id="sideDot"></i><span id="sideState">연결 중…</span></div>
+        <div class="row"><span>추론 서버</span><b id="sidePing">—</b></div>
+        <div class="row"><span>재학습 서버</span><b id="sideTrainer">—</b></div>
+        <div class="row"><span>장치</span><b id="sideDevice">—</b></div>
+        <div class="row"><span>DL 모델</span><b id="sideDl">—</b></div>
+        <div class="row"><span>ML 모델</span><b id="sideMl">—</b></div>
+      </div>
+      <div class="side-note">판별 기록은 Supabase(logs · users)에 남아요.<br />판별한 사진은 비공개 저장소에 — 재학습에 쓰여요.</div>
+    </aside>
+
+    <main class="rp">
+      <header class="top">
+        <div>
+          <h1>모델 <span>· 재학습</span></h1>
+          <p>지금 모델의 실력 · 실제 판별 품질 → 사용자 정답으로 다시 배우고, 시험을 통과한 모델만 교체</p>
+        </div>
+        <div class="controls">
+          <div class="live glass"><i class="dot" id="liveDot"></i>LIVE <small id="updated">—</small></div>
+          <button class="icon-btn glass" id="theme" title="테마 전환">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 한눈에 -->
+      <section class="rp-tiles">
+        <div class="glass rp-tile"><span>서비스 모델</span><b id="tServing">—</b><small id="tServingSub"></small></div>
+        <div class="glass rp-tile"><span>재학습 재료</span><b id="tData">—</b><small><i class="rp-bar"><i id="tBar"></i></i><em id="tDataSub"></em></small></div>
+        <a class="glass rp-tile link" href="#review"><span>검토 대기</span><b id="tReview">—</b><small id="tReviewSub">사진이 있는 판별만</small></a>
+        <div class="glass rp-tile"><span>다음 자동 확인</span><b id="tNext">—</b><small id="tNextSub"></small></div>
+      </section>
+
+      <!-- 모델 -->
+      <div class="section-title" id="model">Model · 서비스 중 모델</div>
+      <section class="grid">
+        <div class="card glass hero s5" id="hero">
+          <div class="hero-top">
+            <div class="orb"></div>
+            <div><h2 class="m-name" id="mName">확인 중…</h2><p id="mSub">추론 서버에 물어보는 중</p></div>
+          </div>
+          <div class="m-facts">
+            <div class="m-fact inner"><span>판별 캐릭터</span><b id="mClasses">—</b></div>
+            <div class="m-fact inner"><span>장치</span><b id="mDevice">—</b></div>
+            <div class="m-fact inner"><span>바로 답 기준</span><b id="mTh">—</b></div>
+          </div>
+          <div class="chips" id="mChips"></div>
+        </div>
+        <div class="card glass s7">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>시험 성적</h3><span class="sub" id="scoreSub">원본 시험지 · 학습에 안 쓴 사진</span></div>
+          <div class="scores" id="scores"></div>
+        </div>
+      </section>
+
+      <!-- 실제 판별 품질 -->
+      <div class="section-title" id="quality">Quality · 실제 판별 품질</div>
+      <section class="grid">
+        <div class="card glass s7">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></span>확신도 분포</h3>
+            <div class="chips"><span class="chip"><i style="background:var(--lilac)"></i>후보 제시 ("이 중에 있나요?")</span><span class="chip"><i style="background:var(--pink)"></i>바로 결과</span></div></div>
+          <div class="chart" id="cConf" style="height:300px"></div>
+        </div>
+        <div class="card glass s5">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span>검토 퍼널</h3><span class="sub">DL → ML 교차 검토 → 사람</span></div>
+          <div class="funnel" id="funnel"></div>
+          <div class="agree inner" id="agree"></div>
+        </div>
+      </section>
+
+      <!-- 재학습 -->
+      <div class="section-title" id="retrain">Retrain · 재학습</div>
+      <section class="grid">
+        <div class="card glass s12">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>재학습 진행</h3>
+            <div class="rt-srv-h"><span id="rtSrv">—</span><span id="rtKaggle"></span><a class="rt-link" id="rtLog" target="_blank" rel="noopener" hidden>캐글 로그 ↗</a></div></div>
+          <ol class="rt-steps" id="rtSteps"></ol>
+          <div class="rp-foot"><div class="rt-now" id="rtNow"></div><button class="rt-btn rp-go" id="rtRun">지금 재학습</button></div>
+          <div class="rt-msg" id="rtMsg"></div>
+        </div>
+        <div class="card glass s8">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>재학습 기록</h3><span class="sub">같은 시험지로 지금 모델 vs 새 모델</span></div>
+          <div class="rp-runs" id="rtList"></div>
+          <div class="rp-rules" id="rtRules"></div>
+        </div>
+        <div class="card glass s4">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>모델 버전</h3></div>
+          <div class="rp-vers" id="rtVersions"></div>
+          <div class="rp-acts">
+            <button class="rt-btn ghost" id="rtUpload" title="config.json · model.safetensors · preprocessor_config.json (+ lda64.joblib) 을 zip 으로">모델 파일 올리기</button>
+            <button class="rt-btn ghost" id="rtBack">이전 모델로 되돌리기</button>
+            <input type="file" id="rtFile" accept=".zip" hidden />
+          </div>
+          <div class="rt-msg" id="rtUpMsg"></div>
+        </div>
+      </section>
+
+      <!-- 검토 -->
+      <div class="section-title" id="review">Review · 관리자 검토</div>
+      <section class="grid">
+        <div class="card glass s8">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>검토 대기</h3><span class="sub" id="rvCount">불러오는 중…</span></div>
+          <p class="rp-help">모델이 확실히 답하지 못한 사진이에요. 정답을 고르면 <b>다음 재학습 재료</b>가 돼요 (사용자 답보다 우선). 학습한 68종에 없는 캐릭터면 <b>학습 안 한 티니핑</b> — 이름을 알면 입력칸에 적고 눌러요.</p>
+          <div class="rp-review" id="rvGrid"></div>
+        </div>
+        <div class="card glass s4">
+          <div class="card-h"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></span>자주 헷갈린 쌍</h3><span class="sub">모델 답 → 정답</span></div>
+          <div class="list" id="pairs"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <datalist id="rvNames"></datalist>
+
+  <script src="/vendor/plotly.min.js"></script>
+  <script src="/static/common.js?v=0929a"></script>
+  <script src="/static/charts.js?v=0929a"></script>
+  <script src="/static/model.js?v=0929b"></script>
+  <script src="/static/retrain.js?v=0929a"></script>
+</body>
+</html>

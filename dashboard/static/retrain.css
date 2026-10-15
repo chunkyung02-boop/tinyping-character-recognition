@@ -1,0 +1,80 @@
+/* 재학습 · 검토 페이지 (공통 모양은 style.css) */
+
+/* 한눈에 — 숫자 4개 */
+.rp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.rp-tile { padding: 18px 22px; display: flex; flex-direction: column; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
+.rp-tile > span { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.rp-tile > b { font-size: 30px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-tile > b em { font-style: normal; font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+.rp-tile > small { display: flex; align-items: center; gap: 8px; min-height: 18px; font-size: 12px; color: var(--muted); }
+.rp-tile > small em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-bar { display: block; flex: none; width: 56px; height: 6px; border-radius: 99px; background: var(--grid); overflow: hidden; }
+.rp-bar i { display: block; height: 100%; border-radius: 99px; background: var(--grad); }
+.rp-tile.link { transition: transform .15s; }
+.rp-tile.link:hover { transform: translateY(-2px); }
+
+/* 검토 — 사진 왼쪽 · 고르기 오른쪽 */
+.rp-help { margin: -2px 0 14px; font-size: 13px; color: var(--ink-2); }
+.rp-review { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+.rp-rv { display: grid; grid-template-columns: 148px 1fr; gap: 14px; padding: 12px; border-radius: 22px; }
+.rp-rv.saving { opacity: .5; pointer-events: none; }
+.rp-rv.done { opacity: .8; }
+.rp-rv-img { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #fff; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+.rp-rv-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rp-rv-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rp-rv-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.rp-rv-meta span { color: var(--muted); }
+.rp-rv-meta b { font-weight: 800; text-align: right; }
+.rp-rv-meta b em { font-style: normal; color: var(--amber); margin-left: 2px; }
+.rp-rv-meta b.x { color: var(--red); }
+.rp-rv-q { margin-top: 4px; font-size: 12px; font-weight: 800; color: var(--ink-2); }
+.rp-rv-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-rv-picks button { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 3px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--glass-inner-edge); background: var(--glass-inner); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 700; }
+.rp-rv-picks button:hover { border-color: var(--lilac); background: color-mix(in srgb, var(--lilac) 14%, transparent); }
+.rp-rv-picks img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #fff; }
+.rp-rv-in { display: flex; gap: 6px; }
+.rp-rv-in input { flex: 1; min-width: 0; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--glass-inner-edge); background: var(--glass-inner); color: var(--ink); font: inherit; font-size: 12.5px; }
+.rp-rv-etc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: auto; padding-top: 2px; }
+.rp-rv-etc button { white-space: nowrap; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.rp-rv-etc button:hover { color: var(--ink); }
+.rp-rv-etc small { white-space: nowrap; margin-left: auto; font-size: 11.5px; color: var(--muted); }
+.rp-rv-done { margin: auto 0; text-align: center; font-size: 14px; line-height: 1.7; }
+.rp-rv-done small { font-size: 12px; color: var(--muted); }
+
+/* 재학습 진행 */
+.rp-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.rp-foot .rt-now { flex: 1; min-width: 240px; }
+.rp-go { flex: none; min-width: 180px; }
+
+/* 재학습 기록 — 한 회차 = 한 칸 */
+.rp-runs { display: flex; flex-direction: column; gap: 10px; max-height: 540px; overflow-y: auto; padding-right: 4px; }
+.rp-run { padding: 12px 14px; border-radius: 18px; display: flex; flex-direction: column; gap: 7px; }
+.rp-run-h { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.rp-ms { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-m { font-size: 12px; padding: 3px 10px; border-radius: 99px; color: var(--ink-2); background: var(--glass-inner); border: 1px solid var(--glass-inner-edge); }
+.rp-m b { color: var(--ink); }
+.rp-m.ok::before { content: "✓ "; color: var(--mint); font-weight: 800; }
+.rp-m.no { background: color-mix(in srgb, var(--red) 9%, transparent); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
+.rp-m.no::before { content: "✗ "; color: var(--red); font-weight: 800; }
+.rp-why { font-size: 13px; color: var(--ink-2); }
+.rp-facts { font-size: 11.5px; color: var(--muted); }
+.rp-rules { margin-top: 12px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.rp-rules b { color: var(--ink-2); margin-right: 6px; }
+
+/* 모델 버전 */
+.rp-vers { display: flex; flex-direction: column; gap: 8px; }
+.rp-ver { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; }
+.rp-ver > b { font-size: 16px; font-weight: 800; }
+.rp-ver > div { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12.5px; }
+.rp-ver small { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+@media (max-width: 1380px) and (min-width: 1101px) { .rp .s8 { grid-column: span 7; } .rp .s4 { grid-column: span 5; } }
+@media (max-width: 1100px) { .rp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .rp-tiles { gap: 12px; } .rp-tile { padding: 14px 16px; } .rp-tile > b { font-size: 24px; }
+  .rp-review { grid-template-columns: 1fr; } .rp-rv { grid-template-columns: 1fr; gap: 10px; }
+  .rp-rv-img { aspect-ratio: 4 / 3; }
+  .rp-go { width: 100%; }
+}
