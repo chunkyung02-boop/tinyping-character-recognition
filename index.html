@@ -38,7 +38,7 @@
   <main>
     <header>
       <h1>티니핑 이름 찾기</h1>
-      <p class="lead">인형이나 피규어 이름이 생각나지 않나요? 사진을 올리면 지원하는 티니핑 68종에서 이름이나 후보를 찾아줍니다.</p>
+      <p class="lead">부모님과 성인 수집가를 위한 장난감 이름 찾기입니다. 인형이나 피규어 사진으로 지원하는 티니핑 68종의 이름과 후보를 확인할 수 있어요.</p>
       <div class="actions">
         <a class="primary" id="startScanner" href="https://kucanto.tail773639.ts.net:8443/">사진으로 이름 찾기</a>
         <a href="https://huggingface.co/spaces/Kyungmin-Jeon/tiniping-classifier">기존 공개 데모</a>
@@ -67,17 +67,21 @@
         <p>베타는 개발자 노트북에서 실행합니다. 점검 중에는 상단의 기존 공개 데모를 이용할 수 있습니다.</p>
       </details>
     </section>
+    <section id="analyticsSettings" hidden aria-labelledby="analytics-title">
+      <h2 id="analytics-title">사용 통계 설정</h2>
+      <p>동의하면 Google Analytics로 소개 페이지 방문과 판별기 사용 단계를 집계합니다. 사진과 판별 내용은 통계에 보내지 않습니다.</p>
+      <label><input type="checkbox" id="analyticsConsent"> 사용 통계 수집 허용</label>
+      <p><a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 데이터 처리 안내</a></p>
+    </section>
+    <section id="claritySettings" hidden aria-labelledby="clarity-title">
+      <h2 id="clarity-title">성인 방문자의 소개 페이지 사용 기록</h2>
+      <p>동의하면 Microsoft Clarity로 소개 페이지의 클릭과 스크롤을 확인합니다. 사진을 올리는 판별기 화면은 포함되지 않습니다.</p>
+      <label><input type="checkbox" id="clarityConsent"> 만 18세 이상이며 소개 페이지 사용 기록 수집을 허용합니다.</label>
+      <p><a href="https://privacy.microsoft.com/ko-kr/privacystatement">Microsoft 개인정보 처리 안내</a></p>
+    </section>
     <footer>비공식 포트폴리오 프로젝트입니다. 캐치! 티니핑과 캐릭터의 권리는 해당 권리자에게 있습니다.</footer>
   </main>
-  <script>
-    const startLink = document.getElementById("startScanner");
-    const destination = new URL(startLink.href);
-    const campaign = new URL(location.href).searchParams;
-    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
-      const value = campaign.get(key);
-      if (value && /^[a-z][a-z0-9_-]{0,63}$/i.test(value)) destination.searchParams.set(key, value);
-    }
-    startLink.href = destination.href;
-  </script>
+  <script src="./analytics.js" data-measurement-id="G-R5CXBXVPRQ"></script>
+  <script src="./clarity.js" data-clarity-project="zthwndtp77"></script>
 </body>
 </html>
