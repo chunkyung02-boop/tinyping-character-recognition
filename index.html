@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>티니핑 이름 찾기 | 장난감 사진으로 판별</title>
+  <meta name="description" content="이름이 궁금한 티니핑 인형이나 피규어를 사진으로 올려보세요. 지원하는 68종에서 이름을 찾아보고, 헷갈릴 때는 후보를 비교할 수 있습니다.">
+  <link rel="canonical" href="https://chunkyung02-boop.github.io/tinyping-character-recognition/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="티니핑 이름 찾기">
+  <meta property="og:description" content="인형이나 피규어를 사진으로 올려 이름을 찾아보세요. 지원하는 티니핑 68종을 판별합니다.">
+  <meta property="og:url" content="https://chunkyung02-boop.github.io/tinyping-character-recognition/">
+  <style>
+    :root{color-scheme:light;--paper:#fff9f5;--ink:#312725;--muted:#6b5651;--rose:#842e4d;--line:#dbc7bf}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.75 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+    main{max-width:52rem;margin:auto;padding:clamp(2rem,8vw,6rem) clamp(1.25rem,5vw,3rem) 3rem}
+    h1,h2{line-height:1.2;letter-spacing:-.04em}
+    h1{margin:0;font-size:clamp(2.65rem,9vw,5.2rem)}
+    h2{font-size:clamp(1.35rem,4vw,1.85rem);margin:0 0 .8rem}
+    p{margin:0 0 1rem}
+    .lead{font-size:clamp(1.05rem,3vw,1.35rem);color:var(--muted);max-width:29em;margin:1.2rem 0 1.6rem}
+    .actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1.35rem;margin:0 0 2.5rem}
+    a{color:var(--rose);text-underline-offset:.22em}
+    a:focus-visible,summary:focus-visible{outline:3px solid var(--rose);outline-offset:5px}
+    .primary{background:var(--rose);color:#fff;padding:.7rem 1rem;border-radius:.4rem;font-weight:700;text-decoration:none}
+    section,footer{border-top:1px solid var(--line);padding:1.65rem 0}
+    ol{padding-inline-start:1.3rem;margin:.5rem 0 0}
+    li+li{margin-top:.35rem}
+    details+details{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.8rem}
+    summary{cursor:pointer;font-weight:700}
+    details p{margin:.6rem 0 0;color:var(--muted)}
+    footer{color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>티니핑 이름 찾기</h1>
+      <p class="lead">인형이나 피규어 이름이 생각나지 않나요? 사진을 올리면 지원하는 티니핑 68종에서 이름이나 후보를 찾아줍니다.</p>
+      <div class="actions">
+        <a class="primary" id="startScanner" href="https://kucanto.tail773639.ts.net:8443/">사진으로 이름 찾기</a>
+        <a href="https://huggingface.co/spaces/Kyungmin-Jeon/tiniping-classifier">기존 공개 데모</a>
+      </div>
+    </header>
+    <section aria-labelledby="photo-title">
+      <h2 id="photo-title">잘 구별되는 사진 찍기</h2>
+      <ol>
+        <li>밝은 곳에서 이름이 궁금한 장난감 하나를 화면 가운데에 놓으세요.</li>
+        <li>얼굴과 옷, 앞쪽 장식이 함께 보이도록 정면을 찍으세요.</li>
+        <li>후보가 여러 개면 색과 장식을 비교하거나, 다른 각도에서 한 번 더 찍어 보세요.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <details open>
+        <summary>모든 시즌의 캐릭터를 찾을 수 있나요?</summary>
+        <p>현재 모델은 68종을 지원합니다. 그 밖의 캐릭터는 정확하게 판별하기 어렵습니다.</p>
+      </details>
+      <details>
+        <summary>사진은 어디에 쓰이나요?</summary>
+        <p>‘사진으로 이름 찾기’ 버튼으로 들어가는 베타에서는 장난감 사진을 판별에만 사용합니다. 사람 얼굴이나 이름이 들어가지 않게 찍어 주세요.</p>
+      </details>
+      <details>
+        <summary>판별기에 접속할 수 없으면요?</summary>
+        <p>베타는 개발자 노트북에서 실행합니다. 점검 중에는 상단의 기존 공개 데모를 이용할 수 있습니다.</p>
+      </details>
+    </section>
+    <footer>비공식 포트폴리오 프로젝트입니다. 캐치! 티니핑과 캐릭터의 권리는 해당 권리자에게 있습니다.</footer>
+  </main>
+  <script>
+    const startLink = document.getElementById("startScanner");
+    const destination = new URL(startLink.href);
+    const campaign = new URL(location.href).searchParams;
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+      const value = campaign.get(key);
+      if (value && /^[a-z][a-z0-9_-]{0,63}$/i.test(value)) destination.searchParams.set(key, value);
+    }
+    startLink.href = destination.href;
+  </script>
+</body>
+</html>
